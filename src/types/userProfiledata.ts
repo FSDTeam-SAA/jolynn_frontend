@@ -26,10 +26,18 @@ export interface UserResponse {
     __v: number
     profilePicture?: string
     businessName?: string
+    businessSlug?: string
+    isVirtual?: boolean
     businessEmail?: string
     businessWebsiteUrl?: string
     serviceArea?: string
     category?: string
     bio?: string
+    businessProfileSummary?: {
+      businessName?: string
+      businessSlug?: string
+      profileUrl?: string | null
+      status?: string
+    }
   }
 }

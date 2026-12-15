@@ -1,4 +1,4 @@
-export const PUBLIC_USERNAME_PATTERN = /^[a-z0-9_-]{3,30}$/;
+export const PUBLIC_USERNAME_PATTERN = /^[a-z0-9_-]{2,100}$/;
 
 export const decodeRouteSegment = (value: string) => {
   let decoded = value;
@@ -21,6 +21,17 @@ export const normalizePublicUsername = (value: string) =>
 
 export const isValidPublicUsername = (value: string) =>
   PUBLIC_USERNAME_PATTERN.test(normalizePublicUsername(value));
+
+export const createBusinessSlug = (businessName: string) =>
+  businessName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/g, "");
 
 export const createServiceSlug = (title: string) =>
   title

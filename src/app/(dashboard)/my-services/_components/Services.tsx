@@ -597,7 +597,7 @@ function Services() {
                     className="h-[38px] w-full rounded-[2px] border border-[#B9BEC5] bg-white px-3 text-sm font-normal text-[#344054] outline-none placeholder:text-[#98A2B3] focus:border-[#30347F] focus:ring-1 focus:ring-[#30347F]"
                   />
                   <span className="block text-[10px] font-normal text-[#667085]">
-                    This category will be submitted for admin review.
+                    This new category will be added and published automatically.
                   </span>
                 </label>
               )}

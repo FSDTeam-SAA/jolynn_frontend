@@ -90,6 +90,12 @@ const AccountSidebar = ({ active }: { active: AccountSection }) => {
     sessionUser?.accessToken ?? sessionUser?.token,
   );
   const effectiveRole = profileResponse?.data?.role ?? sessionUser?.role;
+  const businessProfileUrl =
+    profileResponse?.data?.businessProfileSummary?.profileUrl;
+  const hasBusinessProfile = Boolean(
+    businessProfileUrl ||
+      profileResponse?.data?.roles?.includes("businessOwner"),
+  );
   const visibleNavItems = accountNavItems.filter(
     (item) => item.id !== "referrals" || effectiveRole === "user",
   );
@@ -147,13 +153,23 @@ const AccountSidebar = ({ active }: { active: AccountSection }) => {
 
         <div className="flex shrink-0 flex-col gap-2 lg:border-y lg:border-[#e7e9f4] lg:py-4">
           {effectiveRole === "user" ? <ReferBusinessDialog /> : null}
-           <Link
-            href="/add-your-business"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#22245F] px-3 text-[13px] font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#17194D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22245F] focus-visible:ring-offset-2 lg:px-4"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add your business</span>
-          </Link>
+          {businessProfileUrl ? (
+            <Link
+              href={businessProfileUrl}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#22245F] px-3 text-[13px] font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#17194D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22245F] focus-visible:ring-offset-2 lg:px-4"
+            >
+              <BriefcaseBusiness className="h-4 w-4" />
+              <span>Business Profile</span>
+            </Link>
+          ) : !hasBusinessProfile ? (
+            <Link
+              href="/add-your-business"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#22245F] px-3 text-[13px] font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#17194D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22245F] focus-visible:ring-offset-2 lg:px-4"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add your business</span>
+            </Link>
+          ) : null}
         </div>
 
         <DeleteAccountButton className="lg:mt-auto" />

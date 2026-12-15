@@ -35,6 +35,8 @@ export type BusinessCard = {
   listingType: "registered" | "referred";
   businessOwnerId?: string;
   username?: string;
+  businessSlug?: string;
+  isVirtual?: boolean;
   businessName: string;
   profileUrl: string;
   referralProfileUrl?: string;

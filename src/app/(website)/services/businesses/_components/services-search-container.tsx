@@ -56,6 +56,8 @@ import { buildPublicServiceUrl } from "@/lib/public-username";
 
 type ServicesSearchContainerProps = {
   initialSearchTerm?: string;
+  initialCategory?: string;
+  initialServiceCategoryId?: string;
   initialState?: string;
   initialCity?: string;
 };
@@ -63,6 +65,7 @@ type ServicesSearchContainerProps = {
 type DraftFilters = {
   searchTerm: string;
   category: string;
+  serviceCategoryId: string;
   minimumRating: string;
   state: string;
   city: string;
@@ -462,6 +465,8 @@ function ReferralBusinessCard({
 
 const ServicesSearchContainer = ({
   initialSearchTerm = "",
+  initialCategory = "",
+  initialServiceCategoryId = "",
   initialState = "",
   initialCity = "",
 }: ServicesSearchContainerProps) => {
@@ -487,7 +492,8 @@ const ServicesSearchContainer = ({
 
   const [draftFilters, setDraftFilters] = useState<DraftFilters>({
     searchTerm: initialSearchTerm,
-    category: "",
+    category: initialCategory,
+    serviceCategoryId: initialServiceCategoryId,
     minimumRating: "",
     state: initialState,
     city: initialCity,
@@ -496,7 +502,8 @@ const ServicesSearchContainer = ({
   });
   const [appliedFilters, setAppliedFilters] = useState<DraftFilters>({
     searchTerm: initialSearchTerm,
-    category: "",
+    category: initialCategory,
+    serviceCategoryId: initialServiceCategoryId,
     minimumRating: "",
     state: initialState,
     city: initialCity,
@@ -520,7 +527,8 @@ const ServicesSearchContainer = ({
   useEffect(() => {
     const syncedFilters: DraftFilters = {
       searchTerm: initialSearchTerm,
-      category: "",
+      category: initialCategory,
+      serviceCategoryId: initialServiceCategoryId,
       minimumRating: "",
       state: initialState,
       city: initialCity,
@@ -530,12 +538,19 @@ const ServicesSearchContainer = ({
     setDraftFilters(syncedFilters);
     setAppliedFilters(syncedFilters);
     setPage(1);
-  }, [initialCity, initialSearchTerm, initialState]);
+  }, [
+    initialCategory,
+    initialCity,
+    initialSearchTerm,
+    initialServiceCategoryId,
+    initialState,
+  ]);
 
   const queryFilters: BusinessOwnerFilters = {
     searchTerm: appliedFilters.searchTerm,
     page,
     limit: 10,
+    serviceCategoryId: appliedFilters.serviceCategoryId,
     category: appliedFilters.category,
     minimumRating: appliedFilters.minimumRating,
     state: appliedFilters.state,
@@ -593,6 +608,7 @@ const ServicesSearchContainer = ({
     const reset: DraftFilters = {
       searchTerm: initialSearchTerm,
       category: "",
+      serviceCategoryId: "",
       minimumRating: "",
       state: "",
       city: "",
@@ -735,7 +751,10 @@ const ServicesSearchContainer = ({
                       emptyMessage="No category found."
                       clearLabel="All Categories"
                       onChange={(nextCategory) =>
-                        updateFilter("category", nextCategory)
+                        updateFilters({
+                          category: nextCategory,
+                          serviceCategoryId: "",
+                        })
                       }
                     />
                   )}
@@ -927,14 +946,18 @@ const ServicesSearchContainer = ({
                         );
                       }
 
+                      const publicIdentifier =
+                        business.businessSlug || business.username;
                       const profileHref =
-                        business.username && business.service?.title
+                        publicIdentifier && business.service?.title
                           ? buildPublicServiceUrl(
-                              business.username,
+                              publicIdentifier,
                               business.service.title,
                             )
                           : business.profileUrl ||
-                            `/services/businesses/${business.businessOwnerId}`;
+                            (publicIdentifier
+                              ? `/${encodeURIComponent(publicIdentifier)}`
+                              : `/services/businesses/${business.businessOwnerId}`);
                       const serviceTitle =
                         business.service?.title ||
                         business.category ||

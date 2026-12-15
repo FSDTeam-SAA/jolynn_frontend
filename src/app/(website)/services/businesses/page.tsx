@@ -3,6 +3,8 @@ import ServicesSearchContainer from "./_components/services-search-container";
 type BusinessesPageProps = {
   searchParams?: {
     searchTerm?: string;
+    category?: string;
+    serviceCategoryId?: string;
     state?: string;
     city?: string;
   };
@@ -12,6 +14,8 @@ const BusinessesPage = ({ searchParams }: BusinessesPageProps) => {
   return (
     <ServicesSearchContainer
       initialSearchTerm={searchParams?.searchTerm}
+      initialCategory={searchParams?.category}
+      initialServiceCategoryId={searchParams?.serviceCategoryId}
       initialState={searchParams?.state}
       initialCity={searchParams?.city}
     />

@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/popover";
 import AccountCreatedSuccessfulModal from "@/components/shared/account-created-successful-modal";
 import Image from "next/image";
+import { createBusinessSlug } from "@/lib/public-username";
 import { useSession } from "next-auth/react";
 
 const OTHER_CATEGORY = "__other__";
@@ -124,7 +125,8 @@ const createFormSchema = (isExistingUser: boolean) =>
     bio: z.string(),
     category: z.string().min(1, "Category is required."),
     requestedCategory: z.string().optional(),
-    state: z.string().min(1, "State is required."),
+    isVirtual: z.boolean(),
+    state: z.string(),
     city: z.string(),
     password: z.string(),
     confirmPassword: z.string(),
@@ -180,7 +182,15 @@ const createFormSchema = (isExistingUser: boolean) =>
       });
     }
 
-    if (!data.city.trim()) {
+    if (!data.isVirtual && !data.state.trim()) {
+      context.addIssue({
+        code: "custom",
+        message: "State is required.",
+        path: ["state"],
+      });
+    }
+
+    if (!data.isVirtual && !data.city.trim()) {
       context.addIssue({
         code: "custom",
         message: "City is required.",
@@ -318,7 +328,13 @@ type RegisterBusinessOwnerResponse = {
   data: Record<string, unknown>;
 };
 
-const BusinessListedSuccessModal = ({ open }: { open: boolean }) => {
+const BusinessListedSuccessModal = ({
+  open,
+  profileUrl,
+}: {
+  open: boolean;
+  profileUrl?: string | null;
+}) => {
   if (!open) return null;
 
   return (
@@ -345,17 +361,25 @@ const BusinessListedSuccessModal = ({ open }: { open: boolean }) => {
             Business Directory Listed Successfully!
           </h2>
           <p className="mx-auto mt-3 max-w-[390px] text-sm leading-6 text-[#667085]">
-            Your business has been added to the directory. You can now manage
-            your business information, services, and profile from your dashboard.
+            Your business has been added to the directory and is ready for
+            customers to view.
           </p>
 
-          <Link
-            href="/overview"
-            className="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#292D73] px-6 text-sm font-bold text-white shadow-[0_8px_20px_rgba(41,45,115,0.22)] transition hover:bg-[#20255F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4365D0] focus-visible:ring-offset-2"
-          >
-            Go to Dashboard
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+            <Link
+              href={profileUrl || "/account/profile"}
+              className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[#292D73] px-5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(41,45,115,0.22)] transition hover:bg-[#20255F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4365D0] focus-visible:ring-offset-2"
+            >
+              View Business Profile
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/account/profile"
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-lg border border-[#D0D5DD] bg-white px-5 text-sm font-bold text-[#344054] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4365D0] focus-visible:ring-offset-2"
+            >
+              My Account
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -372,6 +396,7 @@ const AddYourBusinessContainer = () => {
   const [successEmail, setSuccessEmail] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showListingSuccessModal, setShowListingSuccessModal] = useState(false);
+  const [listedProfileUrl, setListedProfileUrl] = useState<string | null>(null);
 
   const { data: session, update: updateSession } = useSession();
   const sessionUser = session?.user as
@@ -397,6 +422,7 @@ const AddYourBusinessContainer = () => {
       bio: "",
       category: "",
       requestedCategory: "",
+      isVirtual: false,
       state: "",
       city: "",
       password: "",
@@ -406,6 +432,7 @@ const AddYourBusinessContainer = () => {
   });
 
   const selectedCategory = form.watch("category");
+  const isVirtual = form.watch("isVirtual");
   const selectedStateName = form.watch("state");
   const states = statesQuery.data?.data ?? [];
   const selectedState = states.find(
@@ -446,16 +473,18 @@ const AddYourBusinessContainer = () => {
             bio: values.bio,
             category,
             requestedCategory,
-            state: values.state,
-            city: values.city,
+            isVirtual: values.isVirtual,
+            state: values.isVirtual ? "Virtual" : values.state,
+            city: values.isVirtual ? "" : values.city,
           }
         : {
             ...values,
             businessWebsiteUrl,
             category,
             requestedCategory,
-            state: values.state,
-            city: values.city,
+            isVirtual: values.isVirtual,
+            state: values.isVirtual ? "Virtual" : values.state,
+            city: values.isVirtual ? "" : values.city,
           };
       const endpoint = isExistingUser
         ? "/auth/register/business-owner/existing-user"
@@ -489,6 +518,10 @@ const AddYourBusinessContainer = () => {
             firstName?: string;
             lastName?: string;
             username?: string;
+            businessSlug?: string;
+            businessProfile?: {
+              businessSlug?: string;
+            };
             email?: string;
             status?: string;
             role?: string;
@@ -499,6 +532,14 @@ const AddYourBusinessContainer = () => {
         const updatedAccessToken =
           authenticatedData.accessToken ?? authenticatedData.token;
         const updatedUser = authenticatedData.user;
+        const resolvedSlug =
+          updatedUser?.businessSlug ||
+          updatedUser?.businessProfile?.businessSlug ||
+          createBusinessSlug(values.businessName) ||
+          updatedUser?.username;
+        setListedProfileUrl(
+          resolvedSlug ? `/${encodeURIComponent(resolvedSlug)}` : null,
+        );
 
         await updateSession({
           firstName: updatedUser?.firstName,
@@ -506,7 +547,7 @@ const AddYourBusinessContainer = () => {
           username: updatedUser?.username,
           email: updatedUser?.email,
           status: updatedUser?.status,
-          role: updatedUser?.role ?? "businessOwner",
+          role: updatedUser?.role ?? "user",
           profileImage:
             updatedUser?.profileImage ?? updatedUser?.profilePicture,
           token: updatedAccessToken,
@@ -683,14 +724,53 @@ const AddYourBusinessContainer = () => {
                 )}
               />
 
-              <div className="flex items-center gap-3 border-b border-[#EAECF0] pb-3 pt-1">
-                <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#EAF7F4] text-[#28796E]">
-                  <MapPin className="h-[18px] w-[18px]" />
-                </span>
-                <div>
-                  <h3 className="text-[16px] font-bold text-[#20244A]">Category & location</h3>
-                  <p className="text-[11px] text-[#98A2B3]">Choose your main service and the area where your business operates.</p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAECF0] pb-3 pt-1">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#EAF7F4] text-[#28796E]">
+                    <MapPin className="h-[18px] w-[18px]" />
+                  </span>
+                  <div>
+                    <h3 className="text-[16px] font-bold text-[#20244A]">Category & location</h3>
+                    <p className="text-[11px] text-[#98A2B3]">Choose your main service and the area where your business operates.</p>
+                  </div>
                 </div>
+
+                <FormField
+                  control={form.control}
+                  name="isVirtual"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center gap-2.5 space-y-0 rounded-lg border border-[#D8DDE7] bg-[#F8FAFC] px-3.5 py-2">
+                      <FormControl>
+                        <Checkbox
+                          id="isVirtual"
+                          checked={field.value}
+                          onCheckedChange={(checked) => {
+                            const nextVirtual = Boolean(checked);
+                            field.onChange(nextVirtual);
+                            if (nextVirtual) {
+                              form.setValue("state", "", {
+                                shouldDirty: true,
+                                shouldValidate: false,
+                              });
+                              form.setValue("city", "", {
+                                shouldDirty: true,
+                                shouldValidate: false,
+                              });
+                              form.clearErrors(["state", "city"]);
+                            }
+                          }}
+                          className="border-[#667481] data-[state=checked]:border-[#292D73] data-[state=checked]:bg-[#292D73] data-[state=checked]:text-white"
+                        />
+                      </FormControl>
+                      <Label
+                        htmlFor="isVirtual"
+                        className="cursor-pointer text-[13px] font-semibold text-[#20244A]"
+                      >
+                        Virtual Business
+                      </Label>
+                    </FormItem>
+                  )}
+                />
               </div>
 
               <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-3">
@@ -770,7 +850,7 @@ const AddYourBusinessContainer = () => {
                           />
                         </FormControl>
                         <p className="text-[11px] leading-4 text-[#667085]">
-                          This category will be submitted for review with your business registration.
+                          This new category will be added and published automatically with your business listing.
                         </p>
                         <FormMessage className={messageClassName} />
                       </FormItem>
@@ -783,20 +863,28 @@ const AddYourBusinessContainer = () => {
                   name="state"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClassName}>State*</FormLabel>
+                      <FormLabel className={labelClassName}>
+                        {isVirtual ? "State" : "State*"}
+                      </FormLabel>
                       <FormControl>
                         <SearchableDropdown
-                          value={field.value}
+                          value={isVirtual ? "" : field.value}
                           options={stateOptions}
                           placeholder={
-                            statesQuery.isError
-                              ? "States unavailable"
-                              : "Select state"
+                            isVirtual
+                              ? "Disabled (Virtual)"
+                              : statesQuery.isError
+                                ? "States unavailable"
+                                : "Select state"
                           }
                           searchPlaceholder="Search states..."
                           emptyMessage="No state found."
-                          loading={statesQuery.isPending}
-                          disabled={statesQuery.isError || states.length === 0}
+                          loading={!isVirtual && statesQuery.isPending}
+                          disabled={
+                            isVirtual ||
+                            statesQuery.isError ||
+                            states.length === 0
+                          }
                           onChange={(stateName) => {
                             field.onChange(stateName);
                             form.setValue("city", "", {
@@ -806,7 +894,7 @@ const AddYourBusinessContainer = () => {
                           }}
                         />
                       </FormControl>
-                      {statesQuery.isError && (
+                      {!isVirtual && statesQuery.isError && (
                         <button
                           type="button"
                           onClick={() => statesQuery.refetch()}
@@ -825,22 +913,31 @@ const AddYourBusinessContainer = () => {
                   name="city"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={labelClassName}>City*</FormLabel>
+                      <FormLabel className={labelClassName}>
+                        {isVirtual ? "City" : "City*"}
+                      </FormLabel>
                       <FormControl>
                         <SearchableDropdown
-                          value={field.value}
+                          value={isVirtual ? "" : field.value}
                           options={cities}
                           placeholder={
-                            !selectedState
+                            isVirtual
+                              ? "Disabled (Virtual)"
+                              : !selectedState
                                 ? "Select a state first"
-                              : citiesQuery.isError
-                                ? "Cities unavailable"
-                                : "Select city"
+                                : citiesQuery.isError
+                                  ? "Cities unavailable"
+                                  : "Select city"
                           }
                           searchPlaceholder="Search cities..."
                           emptyMessage="No city found."
-                          loading={Boolean(selectedState) && citiesQuery.isPending}
+                          loading={
+                            !isVirtual &&
+                            Boolean(selectedState) &&
+                            citiesQuery.isPending
+                          }
                           disabled={
+                            isVirtual ||
                             !selectedState ||
                             citiesQuery.isError ||
                             (!citiesQuery.isPending && cities.length === 0)
@@ -848,7 +945,7 @@ const AddYourBusinessContainer = () => {
                           onChange={field.onChange}
                         />
                       </FormControl>
-                      {selectedState && citiesQuery.isError && (
+                      {!isVirtual && selectedState && citiesQuery.isError && (
                         <button
                           type="button"
                           onClick={() => citiesQuery.refetch()}
@@ -1019,7 +1116,10 @@ const AddYourBusinessContainer = () => {
         open={showSuccessModal}
         email={successEmail}
       />
-      <BusinessListedSuccessModal open={showListingSuccessModal} />
+      <BusinessListedSuccessModal
+        open={showListingSuccessModal}
+        profileUrl={listedProfileUrl}
+      />
     </section>
   );
 };
