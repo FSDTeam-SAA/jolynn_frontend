@@ -13,8 +13,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Building2,
+  Copy,
   ExternalLink,
   Globe2,
+  Link2,
   Mail,
   MapPin,
   Pencil,
@@ -31,6 +33,8 @@ import { toast } from "sonner";
 
 type BusinessProfile = {
   _id: string;
+  username?: string;
+  businessSlug?: string;
   firstName?: string;
   lastName?: string;
   businessName?: string;
@@ -41,6 +45,7 @@ type BusinessProfile = {
   city?: string;
   state?: string;
   address?: string;
+  postcode?: string;
   bio?: string;
   phoneNumber?: string;
   profilePicture?: string;
@@ -65,6 +70,7 @@ const emptyDraft: BusinessDraft = {
   city: "",
   state: "",
   address: "",
+  postcode: "",
   bio: "",
   phoneNumber: "",
 };
@@ -95,6 +101,7 @@ const toDraft = (profile: BusinessProfile): BusinessDraft => ({
   city: profile.city || "",
   state: profile.state || "",
   address: profile.address || "",
+  postcode: profile.postcode || "",
   bio: profile.bio || "",
   phoneNumber: profile.phoneNumber || "",
 });
@@ -506,7 +513,45 @@ function MyBusiness() {
               <InfoBlock icon={Phone} title="Phone Number" value={business.phoneNumber || "Not added"} />
               <InfoBlock icon={Mail} title="Business Email" value={business.businessEmail || "Not added"} />
               <InfoBlock icon={MapPin} title="Business Address" value={location || "Not added"} />
+              <InfoBlock icon={MapPin} title="Zip / Postal Code" value={business.postcode || "Not added"} />
             </div>
+
+            {(business.businessSlug || business.username) && (() => {
+              const publicSlug = business.businessSlug || business.username || "";
+              const publicPath = `/${encodeURIComponent(publicSlug)}`;
+              const fullPublicUrl =
+                typeof window !== "undefined"
+                  ? `${window.location.origin}${publicPath}`
+                  : `https://www.sidequote.cloud${publicPath}`;
+              return (
+                <div>
+                  <h3 className="mb-1.5 text-base font-semibold">SideQuote Public URL</h3>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={publicPath}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2 rounded-lg bg-[#EEF1FF] px-4 py-2 text-sm font-medium text-[#30347F] hover:bg-[#E0E5FF] transition-colors"
+                    >
+                      <Link2 className="h-4 w-4 shrink-0" />
+                      <span className="break-all">{fullPublicUrl}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(fullPublicUrl);
+                        toast.success("Public business URL copied to clipboard.");
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-medium text-[#344054] hover:bg-[#F9FAFB]"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy URL
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
 
             {business.businessWebsiteUrl && (
               <div>
@@ -564,6 +609,7 @@ function MyBusiness() {
               <label className="space-y-2 text-sm font-medium text-[#344054] sm:col-span-2"><span>Street address</span><input value={draft.address} onChange={(e) => setField("address", e.target.value)} className={inputClass} /></label>
               <label className="space-y-2 text-sm font-medium text-[#344054]"><span>City</span><input value={draft.city} onChange={(e) => setField("city", e.target.value)} className={inputClass} /></label>
               <label className="space-y-2 text-sm font-medium text-[#344054]"><span>State</span><input value={draft.state} onChange={(e) => setField("state", e.target.value)} className={inputClass} /></label>
+              <label className="space-y-2 text-sm font-medium text-[#344054]"><span>Zip / Postal Code</span><input value={draft.postcode || ""} onChange={(e) => setField("postcode", e.target.value)} placeholder="10001" className={inputClass} /></label>
 
               <div className="space-y-2 sm:col-span-2">
                 <span className="text-sm font-medium text-[#344054]">Business profile image</span>

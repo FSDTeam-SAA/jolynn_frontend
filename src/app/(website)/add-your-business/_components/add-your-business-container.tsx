@@ -128,6 +128,7 @@ const createFormSchema = (isExistingUser: boolean) =>
     isVirtual: z.boolean(),
     state: z.string(),
     city: z.string(),
+    postcode: z.string().optional(),
     password: z.string(),
     confirmPassword: z.string(),
     agreementAccepted: z
@@ -425,6 +426,7 @@ const AddYourBusinessContainer = () => {
       isVirtual: false,
       state: "",
       city: "",
+      postcode: "",
       password: "",
       confirmPassword: "",
       agreementAccepted: false,
@@ -476,6 +478,7 @@ const AddYourBusinessContainer = () => {
             isVirtual: values.isVirtual,
             state: values.isVirtual ? "Virtual" : values.state,
             city: values.isVirtual ? "" : values.city,
+            postcode: values.postcode?.trim() || undefined,
           }
         : {
             ...values,
@@ -485,6 +488,7 @@ const AddYourBusinessContainer = () => {
             isVirtual: values.isVirtual,
             state: values.isVirtual ? "Virtual" : values.state,
             city: values.isVirtual ? "" : values.city,
+            postcode: values.postcode?.trim() || undefined,
           };
       const endpoint = isExistingUser
         ? "/auth/register/business-owner/existing-user"
@@ -954,6 +958,27 @@ const AddYourBusinessContainer = () => {
                           Unable to load cities. Try again
                         </button>
                       )}
+                      <FormMessage className={messageClassName} />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="postcode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className={labelClassName}>
+                        Zip / Postal Code
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="10001"
+                          className={inputClassName}
+                          {...field}
+                          value={field.value ?? ""}
+                        />
+                      </FormControl>
                       <FormMessage className={messageClassName} />
                     </FormItem>
                   )}

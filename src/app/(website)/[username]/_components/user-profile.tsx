@@ -1,17 +1,20 @@
 "use client";
 
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import BusinessViewProfileContainer from "../../services/businesses/[id]/_components/business-view-profile-container";
-import {
-  isValidPublicUsername,
-  normalizePublicUsername,
-} from "@/lib/public-username";
+import { resolvePublicIdentifier } from "@/lib/public-username";
 
 type PublicProfileResolverResponse = {
   success: boolean;
   message: string;
-  data?: { profile?: { ownerId?: string } };
+  data?: {
+    listingType?: "registered" | "referred";
+    redirectTo?: string;
+    profile?: { ownerId?: string };
+  };
 };
 
 const resolvePublicProfile = async (
@@ -32,7 +35,11 @@ const resolvePublicProfile = async (
   );
   const result = (await response.json()) as PublicProfileResolverResponse;
 
-  if (!response.ok || !result.success || !result.data?.profile?.ownerId) {
+  if (
+    !response.ok ||
+    !result.success ||
+    (!result.data?.profile?.ownerId && !result.data?.redirectTo)
+  ) {
     throw new Error(result.message || "Unable to load this public profile.");
   }
 
@@ -46,8 +53,9 @@ const UserProfile = ({
   username: string;
   serviceSlug?: string;
 }) => {
-  const canonicalUsername = normalizePublicUsername(username);
-  const hasValidUsername = isValidPublicUsername(canonicalUsername);
+  const router = useRouter();
+  const canonicalUsername = resolvePublicIdentifier(username);
+  const hasValidUsername = Boolean(canonicalUsername);
   const profileQuery = useQuery({
     queryKey: ["public-profile-resolver", canonicalUsername, serviceSlug],
     queryFn: () => resolvePublicProfile(canonicalUsername, serviceSlug),
@@ -56,11 +64,19 @@ const UserProfile = ({
     retry: 1,
   });
 
+  const redirectTo = profileQuery.data?.data?.redirectTo;
+
+  useEffect(() => {
+    if (redirectTo) {
+      router.replace(redirectTo);
+    }
+  }, [redirectTo, router]);
+
   if (!hasValidUsername) {
     return <ProfileError message="This public username is invalid." />;
   }
 
-  if (profileQuery.isPending) {
+  if (profileQuery.isPending || redirectTo) {
     return (
       <div className="flex min-h-[520px] items-center justify-center bg-[#F5F8F7] text-sm font-medium text-[#667085]">
         Loading business profile...

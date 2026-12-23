@@ -24,6 +24,7 @@ type LegacyBusinessOwner = Omit<BusinessCard,
 
 export type BusinessOwnerFilters = {
   searchTerm: string;
+  businessName?: string;
   page: number;
   limit?: number;
   service?: string;
@@ -52,6 +53,7 @@ export const fetchBusinessOwners = async (
 
   const optionalFilters = {
     searchTerm: filters.searchTerm,
+    businessName: filters.businessName,
     service: filters.service,
     serviceCategoryId: filters.serviceCategoryId,
     category: filters.category,

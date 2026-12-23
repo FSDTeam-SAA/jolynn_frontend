@@ -1,5 +1,5 @@
 import UserProfile from "./_components/user-profile";
-import { normalizePublicUsername } from "@/lib/public-username";
+import { decodeRouteSegment } from "@/lib/public-username";
 
 type UserProfilePageProps = {
   params: {
@@ -17,7 +17,7 @@ const UserProfilePage = ({ params, searchParams }: UserProfilePageProps) => {
 
   return (
     <UserProfile
-      username={normalizePublicUsername(params.username)}
+      username={decodeRouteSegment(params.username)}
       serviceSlug={serviceSlug}
     />
   );

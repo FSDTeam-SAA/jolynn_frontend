@@ -19,8 +19,26 @@ export const decodeRouteSegment = (value: string) => {
 export const normalizePublicUsername = (value: string) =>
   decodeRouteSegment(value).trim().toLowerCase();
 
+export const hasFileExtension = (value: string) =>
+  /\.[a-z0-9]{1,8}$/i.test(decodeRouteSegment(value).trim());
+
+export const resolvePublicIdentifier = (value: string) => {
+  const decoded = decodeRouteSegment(value).trim();
+  if (!decoded || hasFileExtension(decoded)) {
+    return "";
+  }
+
+  const lower = decoded.toLowerCase();
+  if (PUBLIC_USERNAME_PATTERN.test(lower)) {
+    return lower;
+  }
+
+  const slug = createBusinessSlug(decoded);
+  return PUBLIC_USERNAME_PATTERN.test(slug) ? slug : "";
+};
+
 export const isValidPublicUsername = (value: string) =>
-  PUBLIC_USERNAME_PATTERN.test(normalizePublicUsername(value));
+  Boolean(resolvePublicIdentifier(value));
 
 export const createBusinessSlug = (businessName: string) =>
   businessName

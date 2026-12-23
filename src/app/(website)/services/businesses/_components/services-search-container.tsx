@@ -56,6 +56,7 @@ import { buildPublicServiceUrl } from "@/lib/public-username";
 
 type ServicesSearchContainerProps = {
   initialSearchTerm?: string;
+  initialBusinessName?: string;
   initialCategory?: string;
   initialServiceCategoryId?: string;
   initialState?: string;
@@ -64,6 +65,7 @@ type ServicesSearchContainerProps = {
 
 type DraftFilters = {
   searchTerm: string;
+  businessName: string;
   category: string;
   serviceCategoryId: string;
   minimumRating: string;
@@ -465,6 +467,7 @@ function ReferralBusinessCard({
 
 const ServicesSearchContainer = ({
   initialSearchTerm = "",
+  initialBusinessName = "",
   initialCategory = "",
   initialServiceCategoryId = "",
   initialState = "",
@@ -492,6 +495,7 @@ const ServicesSearchContainer = ({
 
   const [draftFilters, setDraftFilters] = useState<DraftFilters>({
     searchTerm: initialSearchTerm,
+    businessName: initialBusinessName,
     category: initialCategory,
     serviceCategoryId: initialServiceCategoryId,
     minimumRating: "",
@@ -502,6 +506,7 @@ const ServicesSearchContainer = ({
   });
   const [appliedFilters, setAppliedFilters] = useState<DraftFilters>({
     searchTerm: initialSearchTerm,
+    businessName: initialBusinessName,
     category: initialCategory,
     serviceCategoryId: initialServiceCategoryId,
     minimumRating: "",
@@ -527,6 +532,7 @@ const ServicesSearchContainer = ({
   useEffect(() => {
     const syncedFilters: DraftFilters = {
       searchTerm: initialSearchTerm,
+      businessName: initialBusinessName,
       category: initialCategory,
       serviceCategoryId: initialServiceCategoryId,
       minimumRating: "",
@@ -539,6 +545,7 @@ const ServicesSearchContainer = ({
     setAppliedFilters(syncedFilters);
     setPage(1);
   }, [
+    initialBusinessName,
     initialCategory,
     initialCity,
     initialSearchTerm,
@@ -548,6 +555,7 @@ const ServicesSearchContainer = ({
 
   const queryFilters: BusinessOwnerFilters = {
     searchTerm: appliedFilters.searchTerm,
+    businessName: appliedFilters.businessName,
     page,
     limit: 10,
     serviceCategoryId: appliedFilters.serviceCategoryId,
@@ -607,6 +615,7 @@ const ServicesSearchContainer = ({
   const resetFilters = () => {
     const reset: DraftFilters = {
       searchTerm: initialSearchTerm,
+      businessName: initialBusinessName,
       category: "",
       serviceCategoryId: "",
       minimumRating: "",
@@ -690,6 +699,21 @@ const ServicesSearchContainer = ({
                         updateFilter("searchTerm", event.target.value)
                       }
                       placeholder="Search by Keyword..."
+                      autoComplete="off"
+                      className="h-9 md:h-11 w-full rounded-[6px] border border-[#A7A7A7] bg-white pl-10 pr-3 text-[12px] font-medium text-[#344054] outline-none placeholder:text-[#8A8F99] focus:border-[#292D73] focus:ring-2 focus:ring-[#292D73]/15"
+                    />
+                  </label>
+
+                  <label className="relative block">
+                    <span className="sr-only">Search by business name</span>
+                    <BriefcaseBusiness className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8F99]" />
+                    <input
+                      type="search"
+                      value={draftFilters.businessName}
+                      onChange={(event) =>
+                        updateFilter("businessName", event.target.value)
+                      }
+                      placeholder="Search by Business Name..."
                       autoComplete="off"
                       className="h-9 md:h-11 w-full rounded-[6px] border border-[#A7A7A7] bg-white pl-10 pr-3 text-[12px] font-medium text-[#344054] outline-none placeholder:text-[#8A8F99] focus:border-[#292D73] focus:ring-2 focus:ring-[#292D73]/15"
                     />
