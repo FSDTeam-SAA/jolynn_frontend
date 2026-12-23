@@ -152,7 +152,7 @@ const ContactCard = ({
 }) => (
   <aside className="rounded-[10px] border border-[#E1E5EC] bg-white px-4 py-5 shadow-[0_8px_24px_rgba(41,45,115,0.07)] lg:sticky lg:top-6">
     <h2 className="text-center text-[13px] font-extrabold text-[#292D73]">
-      Contact {business?.businessName || "N/A"}
+      Contact {business?.businessName || business?.displayName || "N/A"}
     </h2>
 
     <div className="mt-4 space-y-3">
@@ -669,7 +669,7 @@ const BusinessViewProfileContainer = ({
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-gradient-to-r from-[#E9EFFD] via-[#F3F6FD] to-[#DFEEEE] px-6 text-center">
                 <span className="text-xl font-bold text-[#292D73] sm:text-2xl">
-                  {business?.businessName || "SideQuote Verified Business"}
+                  {business?.businessName || business?.displayName || "SideQuote Verified Business"}
                 </span>
               </div>
             )}
@@ -758,7 +758,7 @@ const BusinessViewProfileContainer = ({
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-[#EEF1FF] text-4xl font-bold uppercase text-[#30347F]">
-                    {business?.businessName?.charAt(0) || "B"}
+                    {(business?.businessName || business?.displayName)?.charAt(0) || "B"}
                   </div>
                 )}
               </div>
@@ -768,7 +768,7 @@ const BusinessViewProfileContainer = ({
             <div className="sm:ml-[160px] sm:min-h-[72px]">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="break-words text-[24px] font-bold leading-tight text-[#111111] sm:text-[28px]">
-                  {business.businessName || "Business Name"}
+                  {business.businessName || business.displayName || "Business Name"}
                 </h1>
                 <span className="inline-flex shrink-0 rounded-full bg-[#EEF1FF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#30347F]">
                   Owner
